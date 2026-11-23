@@ -19,9 +19,9 @@ func testComputeB(msg Message) []OutBound {
 		{
 			Kind: COMPLETE,
 			Complete: CompleteMessage{
-				rootId:      msg.RootId,
-				completedId: completedID,
-				children:    []uuid.UUID{msg.MessageId},
+				RootId:      msg.RootId,
+				CompletedId: completedID,
+				Children:    []uuid.UUID{msg.MessageId},
 			},
 		},
 		{Kind: DATA, Data: msg},

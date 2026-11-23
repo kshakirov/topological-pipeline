@@ -84,6 +84,27 @@ func handleConnection(conn net.Conn) {
 	}
 
 }
+
+func sendComplete(conn net.Conn,  comleteMsg CompleteMessage){
+
+		m := PrefixFrame(Complete(comleteMsg))
+		m_len := len(m)
+		for {
+			wb, err := conn.Write(m)
+			if err != nil {
+				Debug("Cannot Write Complete Msg to Coordinator ")
+				return
+			}
+			m_len -= wb
+			if m_len <= 0{
+				break
+			}else{
+				m = m[wb:]
+			}
+			
+
+	}
+}
 func testSinkGeneratorLoopTCP(coordinatorAddress string, port int) func() {
 
 	return func() {
@@ -133,11 +154,16 @@ func testSinkGeneratorLoopTCP(coordinatorAddress string, port int) func() {
 		go recieve_loop(conn, messages)
 
 		for msg := range messages {
+			completeMsg:= CompleteMessage{RootId:msg.RootId, CompletedId: msg.MessageId}
+
+			sendComplete(conn, completeMsg)
 			Debug("Sink received Message",
 				"root", msg.RootId,
 				"message", msg.MessageId,
 				"payload", msg.Payload,
 			)
 		}
+		
+
 	}
 }
