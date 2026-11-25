@@ -14,6 +14,8 @@ type Message struct {
 	Payload   []byte
 }
 
+
+
 func Decoder(payload []byte) (data Message, e error) {
 	var msg Message
 	if len(payload) >= 51 && payload[0] == 4 && payload[1] == 1 {

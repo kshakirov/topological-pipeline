@@ -100,6 +100,7 @@ func send_loop(conn net.Conn, inChan chan OutBound) {
 	}
 }
 
+
 func (na *NodeAgent) Connect() {
 	registration_data := []byte{
 		0x53, 0x54,

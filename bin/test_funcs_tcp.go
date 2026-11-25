@@ -8,8 +8,9 @@ import (
 	"math/rand/v2"
 	"net"
 	"time"
-
+	"slices"
 	"github.com/google/uuid"
+
 )
 
 func testPrefixGeneratorLoopTCP(coordinatorAddress string, port int) func() {
@@ -24,6 +25,7 @@ func testPrefixGeneratorLoopTCP(coordinatorAddress string, port int) func() {
 		}
 
 		coordinator_data := make([]byte, 1024)
+	
 
 		conn, err := net.Dial("tcp", fmt.Sprintf("%s:%d", coordinatorAddress, port))
 
@@ -64,11 +66,72 @@ func testPrefixGeneratorLoopTCP(coordinatorAddress string, port int) func() {
 			if err != nil {
 				Debug("PrefixGenerator: cannot write byte", "value", value)
 			}
+			acked_uuids, _ := recieve_global_ack(conn) //tails will be returned back if needed
+			for _, uuid := range acked_uuids {
+				if rootID == uuid {
+					Debug("Acked Globally uuid: ", uuid  )
+					break;
+				}
+			}
+			if err !=nil {
+				Debug("Can't read ack data")
+			}
+			
+			
 			// here in future must read the response of coordinator to trottle or slowdonw
 			Debug("PrefixGenerator: emitted payload", "duration", duration, "value", value)
 		}
 	}
 }
+
+
+func recieve_global_ack(conn net.Conn) ([]uuid.UUID, []byte) {
+
+	dataBuffer := make([]byte, 1024)
+	var tail []byte
+	tail = nil
+	uuids := make([]uuid.UUID, 0)
+	for {
+		rb, err := conn.Read(dataBuffer)
+		if err != nil {
+			Debug("NodeAgent: Can't read message from Coordinator ", "err", err.Error())
+			break
+		}
+		var frames [][]byte
+		var new_tail []byte
+
+		if tail != nil {
+			frames, new_tail = Framer(slices.Concat(tail, dataBuffer[0:rb]))
+		} else {
+			frames, new_tail = Framer(dataBuffer[0:rb])
+		}
+
+		if frames != nil {
+			for _, frame := range frames {
+				if frame[0] == 9 {
+					uuid,err := uuid.FromBytes(frame[1:17])
+					if err != nil {
+						break;
+					}
+					uuids = append(uuids, uuid)
+				}
+			}
+
+			
+		}
+		if new_tail != nil {
+			tail = make([]byte, len(new_tail))
+			copy(tail, new_tail)
+		} else {
+			tail = nil
+		}
+		if len(uuids) > 0 {
+			break
+		}
+	}
+	return uuids, tail //for future return 
+}
+
 
 func handleConnection(conn net.Conn) {
 	buf := make([]byte, 64)
