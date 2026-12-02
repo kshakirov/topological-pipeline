@@ -54,8 +54,9 @@ func testPrefixGeneratorLoopTCP(coordinatorAddress string, port int) func() {
 			duration := time.Duration(interval * float64(time.Second))
 			time.Sleep(duration)
 			rootID := uuid.New()
+			//topology id and node id are hardcoded
 			msg := Message{RootId: rootID, ParentId: uuid.Nil, MessageId: rootID, Flags: 0}
-			beginMsg := Begin(rootID, rootID)
+			beginMsg := Begin(rootID, rootID, 1, 1)
 
 			_, err := conn.Write(PrefixFrame(beginMsg))
 			if err != nil {

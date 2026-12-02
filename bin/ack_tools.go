@@ -1,6 +1,10 @@
 package main
 
-import "github.com/google/uuid"
+import (
+	"encoding/binary"
+
+	"github.com/google/uuid"
+)
 
 type CompleteMessage struct {
 	RootId      uuid.UUID
@@ -8,11 +12,14 @@ type CompleteMessage struct {
 	Children    []uuid.UUID
 }
 
-func Begin(rootId uuid.UUID, msgId uuid.UUID) []byte {
-	msg := make([]byte, 33)
+func Begin(rootId uuid.UUID, msgId uuid.UUID, nodeId uint16, topologyId uint16) []byte {
+	msg := make([]byte, 37)
 	msg[0] = 7
-	copy(msg[1:17], rootId[:])
-	copy(msg[17:], msgId[:])
+	binary.BigEndian.PutUint16(msg[3:], nodeId)
+	binary.BigEndian.PutUint16(msg[1:], topologyId)
+
+	copy(msg[5:21], rootId[:])
+	copy(msg[21:], msgId[:])
 	return msg
 }
 
