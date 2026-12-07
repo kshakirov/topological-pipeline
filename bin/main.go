@@ -19,7 +19,9 @@ func main() {
 		0x00, 0x03, // ToID: 3
 	}
 	builder.RegisterTopology("127.0.0.1:9300", topology)
-	generator := PrefixGeneratorTCP{Func: testPrefixGeneratorLoopTCP("127.0.0.1", 9300)}
+	//	generator := PrefixGeneratorTCP{Func: testPrefixGeneratorLoopTCP("127.0.0.1", 9300)}
+	generator := PrefixGeneratorTCP2{coordinatorAddress: "127.0.0.1", port: 9300, Func: testPrefixRuntimeFuncTCP(), TupleChan: make(chan Message,0)}
+	
 	consumer := SinkTCP{Func: testSinkGeneratorLoopTCP("127.0.0.1", 9300)}
 
 	parallelNode := ParallelComposition(TcpSplitNodeConfig{TcpExternalChoiceConfig{"127.0.0.1", 9090},

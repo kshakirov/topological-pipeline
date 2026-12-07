@@ -29,6 +29,11 @@ func (generator *PrefixGeneratorTCP) Start() {
 	go generator.Func()
 }
 
+func (generator *PrefixGeneratorTCP2) Start() {
+	go generator.Func(generator.TupleChan)
+	go generator.GeneratorRuntime()
+}
+
 type SinkTCP struct {
 	Func   SinkFuncTCP
 	InChan chan byte
