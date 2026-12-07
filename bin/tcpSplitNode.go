@@ -6,12 +6,24 @@ import (
 )
 
 type PrefixGeneratorFuncTCP func()
+type PrefixGeneratorUserFunc func(message chan Message)
 type SinkFuncTCP func()
 type BoxFuncTcp func(byte) byte
 
 type PrefixGeneratorTCP struct {
 	Func PrefixGeneratorFuncTCP
+	
 }
+
+type PrefixGeneratorTCP2 struct {
+	Func PrefixGeneratorUserFunc
+	coordinatorAddress string
+	port int
+	TupleChan chan Message
+	
+}
+
+
 
 func (generator *PrefixGeneratorTCP) Start() {
 	go generator.Func()

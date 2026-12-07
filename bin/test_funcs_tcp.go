@@ -231,3 +231,27 @@ func testSinkGeneratorLoopTCP(coordinatorAddress string, port int) func() {
 
 	}
 }
+
+
+func testPrefixRuntimeFuncTCP() func(messageChan chan Message) {
+	return func(messageChan chan Message) {
+
+
+		for {
+			value := rand.IntN(256)
+			interval := rand.NormFloat64()*0.5 + 2
+			duration := time.Duration(interval * float64(time.Second))
+			time.Sleep(duration)
+			rootID := uuid.New()
+			//topology id and node id are hardcoded
+			msg := Message{RootId: rootID, ParentId: uuid.Nil, MessageId: rootID, Flags: 0}
+
+
+
+			msg.Payload = []byte{byte(value)}
+			messageChan <- msg 
+
+			Debug("PrefixGenerator: emitted messge", "duration", duration, "value", value)
+		}
+	}
+}
