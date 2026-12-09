@@ -100,10 +100,11 @@ func (p * PrefixGeneratorTCP2) GeneratorRuntime(){
 
 
 func recieveGlobalAck(conn net.Conn, ackChan chan []uuid.UUID)  {
+	var tail []byte
 	for {
 	dataBuffer := make([]byte, 1024)
-	var tail []byte
-	tail = nil
+
+		//	tail = nil
 	uuids := make([]uuid.UUID, 0)
 	for {
 		rb, err := conn.Read(dataBuffer)
