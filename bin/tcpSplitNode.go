@@ -15,11 +15,17 @@ type PrefixGeneratorTCP struct {
 	
 }
 
+type PrefixGeneratorTcpConfig struct {
+	pending int 
+}
+
 type PrefixGeneratorTCP2 struct {
 	Func PrefixGeneratorUserFunc
 	coordinatorAddress string
 	port int
 	TupleChan chan Message
+	Config PrefixGeneratorTcpConfig
+	
 	
 }
 

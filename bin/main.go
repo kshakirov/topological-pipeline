@@ -20,7 +20,8 @@ func main() {
 	}
 	builder.RegisterTopology("127.0.0.1:9300", topology)
 	//	generator := PrefixGeneratorTCP{Func: testPrefixGeneratorLoopTCP("127.0.0.1", 9300)}
-	generator := PrefixGeneratorTCP2{coordinatorAddress: "127.0.0.1", port: 9300, Func: testPrefixRuntimeFuncTCP(), TupleChan: make(chan Message,0)}
+	prefixGeneratorConfig := PrefixGeneratorTcpConfig{pending: 1}
+	generator := PrefixGeneratorTCP2{coordinatorAddress: "127.0.0.1", port: 9300, Func: testPrefixRuntimeFuncTCP(), TupleChan: make(chan Message,0),Config: prefixGeneratorConfig}
 	
 	consumer := SinkTCP{Func: testSinkGeneratorLoopTCP("127.0.0.1", 9300)}
 
